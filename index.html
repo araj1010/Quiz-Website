@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAIT Quiz</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ========== LANDING SCREEN ========== -->
+<section id="landing" class="screen active" role="main" aria-label="Quiz Landing Page">
+  <div class="brand-badge">MAIT</div>
+  <div class="landing-content">
+    <div class="college-logo"><img src="logo.png" alt="MAIT Logo" height="100px"/></div>
+    <h1>MAIT Knowledge Quiz</h1>
+    <p class="subtitle">Test your knowledge about Maharaja Agrasen Institute of Technology</p>
+    <div class="meta-pills">
+      <span class="pill">10 Questions</span>
+      <span class="pill">30s Per Question</span>
+      <span class="pill">Instant Feedback</span>
+    </div>
+    <div class="landing-actions">
+      <button class="btn-primary" id="startBtn" aria-label="Start the quiz">Start Quiz</button>
+      <button class="btn-secondary" id="adminBtn" aria-label="Open admin panel">Admin Panel</button>
+    </div>
+  </div>
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+</section>
+
+<!-- ========== ADMIN LOGIN ========== -->
+<section id="adminLogin" class="screen" role="dialog" aria-label="Admin Login" aria-modal="true">
+  <div class="modal-card">
+    <button class="back-btn" id="adminLoginBack" aria-label="Go back">← Back</button>
+    <h2>Admin Login</h2>
+    <p class="modal-sub">Only administrators can manage quiz questions.</p>
+    <div class="form-group">
+      <label for="adminUser">Username</label>
+      <input type="text" id="adminUser" placeholder="admin" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label for="adminPass">Password</label>
+      <input type="password" id="adminPass" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <div id="loginError" class="error-msg" role="alert" aria-live="polite"></div>
+    <button class="btn-primary full" id="loginSubmit">Login</button>
+  </div>
+</section>
+
+<!-- ========== ADMIN PANEL ========== -->
+<section id="adminPanel" class="screen" role="main" aria-label="Admin Panel">
+  <div class="admin-wrap">
+    <div class="admin-header">
+      <h2>Question Manager</h2>
+      <button class="btn-secondary sm" id="adminLogout">Logout</button>
+    </div>
+    <div id="questionList" class="question-list" aria-label="Current questions"></div>
+    <button class="btn-primary" id="addQuestionBtn">+ Add Question</button>
+  </div>
+
+  <!-- Add/Edit Question Modal -->
+  <div id="qModal" class="q-modal" role="dialog" aria-label="Question Editor" aria-modal="true" hidden>
+    <div class="q-modal-card">
+      <h3 id="qModalTitle">Add Question</h3>
+      <div class="form-group">
+        <label for="adminQText">Question</label>
+        <textarea id="adminQText" rows="3" placeholder="Enter your question..."></textarea>
+      </div>
+      <div id="optionsWrap">
+        <label>Options (mark correct one)</label>
+        <div class="option-row" data-index="0">
+          <input type="radio" name="correct" value="0" aria-label="Option A correct" />
+          <input type="text" class="opt-input" placeholder="Option A" />
+        </div>
+        <div class="option-row" data-index="1">
+          <input type="radio" name="correct" value="1" aria-label="Option B correct" />
+          <input type="text" class="opt-input" placeholder="Option B" />
+        </div>
+        <div class="option-row" data-index="2">
+          <input type="radio" name="correct" value="2" aria-label="Option C correct" />
+          <input type="text" class="opt-input" placeholder="Option C" />
+        </div>
+        <div class="option-row" data-index="3">
+          <input type="radio" name="correct" value="3" aria-label="Option D correct" />
+          <input type="text" class="opt-input" placeholder="Option D" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="qExplanation">Explanation (optional)</label>
+        <input type="text" id="qExplanation" placeholder="Brief explanation for the correct answer" />
+      </div>
+      <div id="qError" class="error-msg" role="alert" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="qModalCancel">Cancel</button>
+        <button class="btn-primary" id="qModalSave">Save Question</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== QUIZ SCREEN ========== -->
+<section id="quizScreen" class="screen" role="main" aria-label="Quiz">
+  <header class="quiz-header">
+    <div class="quiz-brand">MAIT Quiz</div>
+    <div class="score-display" aria-live="polite" aria-label="Current score">Score: <span id="liveScore">0</span></div>
+  </header>
+
+  <!-- Progress Bar -->
+  <div class="progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Quiz progress">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="progress-label" id="progressLabel">Question 1 of 10</span>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-ring-wrap" aria-label="Time remaining">
+    <svg class="timer-ring" viewBox="0 0 60 60" aria-hidden="true">
+      <circle class="ring-bg" cx="30" cy="30" r="26" />
+      <circle class="ring-fill" id="timerCircle" cx="30" cy="30" r="26" />
+    </svg>
+    <span class="timer-num" id="timerNum">30</span>
+  </div>
+
+  <!-- Question -->
+  <div class="question-card" id="questionCard">
+    <div class="q-number" id="qNumber">Q1</div>
+    <p class="q-text" id="qText" aria-live="polite"></p>
+  </div>
+
+  <!-- Options -->
+  <div class="options-grid" id="optionsGrid" role="list" aria-label="Answer options"></div>
+
+  <!-- Feedback -->
+  <div class="feedback-bar" id="feedbackBar" aria-live="assertive" role="status" hidden>
+    <span class="feedback-icon" id="feedbackIcon"></span>
+    <span class="feedback-text" id="feedbackText"></span>
+  </div>
+
+  <div class="quiz-actions">
+    <button class="btn-primary" id="nextBtn" disabled aria-label="Next question">Next →</button>
+  </div>
+</section>
+
+<!-- ========== RESULTS SCREEN ========== -->
+<section id="resultsScreen" class="screen" role="main" aria-label="Quiz Results">
+  <div class="results-wrap">
+    <div class="results-trophy" aria-hidden="true" id="resultsTrophy"></div>
+    <h2 id="resultsTitle">Quiz Complete!</h2>
+    <div class="score-circle" aria-label="Your score">
+      <span class="score-pct" id="scorePct">0%</span>
+      <span class="score-sub" id="scoreRaw">0 / 10</span>
+    </div>
+    <p class="results-msg" id="resultsMsg"></p>
+
+    <div class="results-breakdown" id="resultsBreakdown" aria-label="Question breakdown"></div>
+
+    <div class="results-actions">
+      <button class="btn-primary" id="retakeBtn">Retake Quiz</button>
+      <button class="btn-secondary" id="homeBtn">Home</button>
+    </div>
+  </div>
+</section>
+
+<script src="quiz.js"></script>
+</body>
+</html>
